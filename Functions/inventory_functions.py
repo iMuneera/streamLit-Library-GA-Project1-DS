@@ -69,7 +69,7 @@ def save_inventory(inventory):
     )
 
 
-
+#TODO need to fix the gere and lang one since it taking first index 
 def add_to_inventory(book):
 
     inventory = load_inventory()

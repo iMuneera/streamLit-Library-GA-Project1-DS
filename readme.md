@@ -56,4 +56,4 @@ streamLit-Library/
 └── readme.md
 ```
 ## Link to deployed App
-[text](https://ga-project1-library-system.streamlit.app/)
+[library system](https://ga-project1-library-system.streamlit.app/)

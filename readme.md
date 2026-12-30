@@ -13,7 +13,7 @@ A collection of interactive Streamlit applications and reusable components built
 1. Clone the repository:
 
    ```bash
-   [git clone <repository-url>](https://github.com/iMuneera/streamLit-Library.git)
+   git clone https://github.com/iMuneera/streamLit-Library.git
    cd streamLit-Library
    ```
 

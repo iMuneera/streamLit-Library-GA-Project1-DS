@@ -7,7 +7,7 @@ from datetime import date
 # ----------------------------------
 # INVENTORY FUNCTIONS
 # ----------------------------------
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 CSV_PATH = BASE_DIR / "data" / "inventory.csv"
 COLUMNS = [
     "title",
@@ -74,24 +74,30 @@ def add_to_inventory(book):
 
     inventory = load_inventory()
 
-    isbn = str(book.get("isbn", "")).strip()
+    raw_isbn = book.get("isbn", "")
+    print(type(raw_isbn),' im in page inv_func line 78')
+
+    if isinstance(raw_isbn, (list, tuple)):
+        isbn = str(raw_isbn[0]).strip() if raw_isbn else ""
+    else:
+        isbn = str(raw_isbn).strip()
 
     # Check duplicate ISBN
     if isbn and isbn in inventory["isbn"].values:
         return False
 
     new_book = {
-        "title": book.get("title", ""),
-        "author_name": book.get("author_name", ""),
-        "genre": book.get("genre", ""),
-        "isbn": isbn,
-        "cover_i": book.get("cover_i", ""),
-        "status": "Available",
-        "year_published": book.get("year_published", ""),
-        "Date_borrowed": "",
-        "language": book.get("language", "")
-    }
-
+    "title": book.get("title", ""),
+    "author_name": "".join(book.get("author_name") or []),
+    "genre": ", ".join((book.get("genre") or [])[:3]),
+    "isbn": isbn,
+    "cover_i": book.get("cover_i", ""),
+    "status": "Available",
+    "year_published": book.get("year_published", ""),
+    "Date_borrowed": "",
+    "language": ", ".join((book.get("language") or [])[:1])
+}
+    
     inventory = pd.concat(
         [inventory, pd.DataFrame([new_book])],
         ignore_index=True

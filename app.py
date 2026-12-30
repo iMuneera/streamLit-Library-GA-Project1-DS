@@ -1,65 +1,21 @@
 import streamlit as st
-import pandas as pd
-
-from pathlib import Path
-from datetime import date
-
-
-
-import Home, Inventory, Manually,Search
-# ----------------------------------
-# CONFIGURATION
-# ----------------------------------
 
 st.set_page_config(
     page_title="Book Inventory",
-    page_icon="📚",
+    page_icon="🕮",
     layout="wide"
 )
 
+st.logo("Logo.png", size="large")
 
 
+pages = [
+    st.Page("Pages/Home.py", title="🏠 Home"),
+    st.Page("Pages/Search.py", title="🔎 Search Books"),
+    st.Page("Pages/Inventory.py", title="📚 Inventory"),
+    st.Page("Pages/Manually.py", title="➕ Add Book Manually"),
+      st.Page("Pages/AI_Librarian.py", title="👾 AI Librarian"),
+]
 
-
-# ----------------------------------
-# SIDEBAR
-# ----------------------------------
-
-st.sidebar.title("📚 Book Management")
-
-page = st.sidebar.radio(
-    "Navigation",
-    [
-        "Home",
-        "Search Books",
-        "Inventory",
-        "Add Book Manually"
-    ]
-)
-
-# ----------------------------------
-# HOME PAGE
-# ----------------------------------
-
-if page == "Home":
-   Home.Home()
-# ----------------------------------
-# SEARCH BOOKS PAGE
-# ----------------------------------
-
-elif page == "Search Books":
-    Search.Search()
-
-# ----------------------------------
-# INVENTORY PAGE
-# ----------------------------------
-
-elif page == "Inventory":
-   Inventory.Inventory()
-
-# ----------------------------------
-# MANUALLY ADD BOOK
-# ----------------------------------
-
-elif page == "Add Book Manually":
-       Manually.Manually()
+navigation = st.navigation(pages, position="sidebar")
+navigation.run()

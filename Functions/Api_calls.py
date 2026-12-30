@@ -5,7 +5,6 @@ import ast
 from pathlib import Path
 from datetime import date
 import os
-from huggingface_hub import InferenceClient
 from transformers import pipeline
 
 

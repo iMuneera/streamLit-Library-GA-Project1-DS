@@ -9,7 +9,7 @@ A collection of interactive Streamlit applications and reusable components built
 - Reusable Streamlit components
 - Simple local setup
 
-![Library System](Library%20System.png)
+
 
 
 

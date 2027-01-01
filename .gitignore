@@ -9,7 +9,7 @@ Pages\__pycache__
 .venv/
 venv/
 env/
-
+\.vscode
 # Streamlit
 .streamlit/secrets.toml
 

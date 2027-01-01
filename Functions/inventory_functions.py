@@ -89,7 +89,7 @@ def add_to_inventory(book):
     new_book = {
     "title": book.get("title", ""),
     "author_name": "".join(book.get("author_name") or []),
-    "genre": ", ".join((book.get("genre") or [])[:3]),
+    "genre": "".join(book.get("genre") ),
     "isbn": isbn,
     "cover_i": book.get("cover_i", ""),
     "status": "Available",
@@ -97,7 +97,7 @@ def add_to_inventory(book):
     "Date_borrowed": "",
     "language": ", ".join((book.get("language") or [])[:1])
 }
-    
+    print(new_book,'newbook line 100 page inv func ')
     inventory = pd.concat(
         [inventory, pd.DataFrame([new_book])],
         ignore_index=True

@@ -31,31 +31,21 @@ def Inventory():
         # Filter Inventory
         # -----------------------------------
 
-        status_filter = st.selectbox(
-            "Filter by status",
-            ["All", "Available", "Borrowed"]
-        )
+        status_filter = st.selectbox("Filter by status",["All", "Available", "Borrowed"])
 
         if status_filter == "All":
             filtered_inventory = inventory
 
         else:
-            filtered_inventory = inventory[
-                inventory["status"] == status_filter
-            ]
+            filtered_inventory = inventory[inventory["status"] == status_filter]
 
         # -----------------------------------
         # Display Inventory
         # -----------------------------------
 
-        st.dataframe(
-            filtered_inventory,
-            use_container_width=True,
-            hide_index=True
-        )
+        st.dataframe(filtered_inventory,use_container_width=True,hide_index=True)
 
         st.divider()
-
         # -----------------------------------
         # Update Book Status
         # -----------------------------------
@@ -68,41 +58,19 @@ def Inventory():
 
         else:
 
-            book_options = {
-                f"{index} | {row['title']} | ISBN: {row['isbn']}": index
-                for index, row in filtered_inventory.iterrows()
-            }
+            book_options = { f"{index} | {row['title']} | ISBN: {row['isbn']}  | Author: {row['author_name']}": index  
+                                for index, row in filtered_inventory.iterrows()}
 
-            selected_book = st.selectbox(
-                "Select Book",
-                list(book_options.keys())
-            )
+            selected_book = st.selectbox( "Select Book",list(book_options.keys()))
 
             selected_index = book_options[selected_book]
 
-            current_status = inventory.loc[
-                selected_index,
-                "status"
-            ]
+            current_status = inventory.loc[selected_index,"status"]
 
-            status = st.selectbox(
-                "Book Status",
-                ["Available", "Borrowed"],
-                index=(
-                    1 if current_status == "Borrowed" else 0
-                )
-            )
+            status = st.selectbox("Book Status", ["Available", "Borrowed"],index=(1 if current_status == "Borrowed" else 0))
+            if st.button("Update Status", type="primary"):
 
-            if st.button(
-                "Update Status",
-                type="primary"
-            ):
-
-                update_book_status(
-                    selected_index,
-                    status
-                )
-
+                update_book_status( selected_index,status)
                 st.rerun()
 
     # -----------------------------------
@@ -113,16 +81,13 @@ def Inventory():
 
     st.subheader("📤 Upload Inventory")
 
-    uploaded_file = st.file_uploader(
-        "Upload your CSV file",
-        type=["csv"]
-    )
+    uploaded_file = st.file_uploader( "Upload your CSV file",type=["csv"])
 
     if uploaded_file is not None:
 
         try:
 
-            new_data = pd.read_csv( uploaded_file,dtype=str).fillna("")
+            new_data = pd.read_csv(uploaded_file,dtype=str).fillna("")
 
             if CSV_PATH.exists():
                 expected_columns = set(pd.read_csv(CSV_PATH, dtype=str, nrows=0).columns)
@@ -135,11 +100,7 @@ def Inventory():
 
             st.write("### Preview Uploaded Books")
 
-            st.dataframe(
-                new_data,
-                use_container_width=True,
-                hide_index=True
-            )
+            st.dataframe( new_data,use_container_width=True,hide_index=True)
 
             # -----------------------------------
             # Import CSV
@@ -148,7 +109,6 @@ def Inventory():
             if st.button("Import Books", type="primary"):
                     
                 if CSV_PATH.exists():
-
                     old_data = pd.read_csv( CSV_PATH,dtype=str).fillna("")
 
                 else:

@@ -1,125 +1,80 @@
 import streamlit as st
 import pandas as pd
+
 from datetime import date, timedelta
+
 from Functions.inventory_functions import load_inventory
-from Functions.Api_calls import format_genre, cover_url
-import os
+
+from Pages.Available_Books import Available_Books
+from Pages.Borrowed_Books import Borrowed_Books,Overdue_Alerts,Due_Soon_Alerts
+
 
 def Home():
-    print(os.getenv("API") is not None)
-    st.title("🕮 Library System ")
-
+    st.title("🕮 Library System")
+    
     inventory = load_inventory()
-
+    # Filter books
     available_books = inventory[inventory["status"] == "Available"]
-    borrowed_books = inventory[inventory["status"] == "Borrowed"].copy()
-
-    # -------------------------------
-    # BORROWED BOOK ALERTS
-    # -------------------------------
+    borrowed_books = inventory[inventory["status"] == "Borrowed"]
 
     if not borrowed_books.empty:
 
-        # Convert borrowed date to datetime
-        borrowed_books["Date_borrowed"] = pd.to_datetime(
-            borrowed_books["Date_borrowed"],
-            errors="coerce"
-        )
+            # Convert borrowed date
+            borrowed_books["Date_borrowed"] = pd.to_datetime(borrowed_books["Date_borrowed"],errors="coerce")
 
-        # Calculate due date (14 days) due date 
-        #28-12  ---- 11 January 2027
-        borrowed_books["due_date"] = (borrowed_books["Date_borrowed"] + timedelta(days=14) )
+            # Calculate due date (14 days)
+            borrowed_books["due_date"] = ( borrowed_books["Date_borrowed"] + timedelta(days=14))
 
-        today = pd.Timestamp(date.today())
-        warning_date = today + timedelta(days=3)
+            today = pd.Timestamp(date.today())
 
-        # Find overdue books
-        overdue_books = borrowed_books[borrowed_books["due_date"] < today]
-        # Find books due soon
-        due_soon_books = borrowed_books[(borrowed_books["due_date"] > today)  ]
-        print(due_soon_books)
+            warning_date = today + timedelta(days=3)
 
-        # Overdue alert
-        if not overdue_books.empty:
+            # Find overdue books
+            overdue_books = borrowed_books[borrowed_books["due_date"] < today]
 
-            st.error("⚠️ Overdue Books")
+            # Find books due within 3 days
+            due_soon_books = borrowed_books[ (borrowed_books["due_date"] >= today) &(borrowed_books["due_date"] <= warning_date)]
 
-            for _, book in overdue_books.iterrows():
-                late_days = (today - book["due_date"]).days
-                print(late_days ,'page Home line 50')
+            # Display alerts
+           
+            Overdue_Alerts(overdue_books, today)
 
-                st.error(
-                    f"📕 {book['title']}\n\n"
-                    f"📅 Borrowed: {book['Date_borrowed'].date()}\n\n"
-                    f"📅 Due: {book['due_date'].date()} \n\n"
-                    f"Late by {late_days} days"
-                )
+      
+            Due_Soon_Alerts(due_soon_books, today)
 
-        # Due soon alert
-        if not due_soon_books.empty:
-            st.warning("⏰ Books Due Soon")
-            
-            for   _, book in due_soon_books.iterrows():
-                warn_days = ( book["due_date"]-today).days
-                print(warn_days ,'page Home line 50')
-                # print(book)
-                st.warning(
-                    f"📙 {book['title']}\n\n"
-                    f"📅 Borrowed: {book['Date_borrowed'].date()}\n\n"
-                    f"📅 Due: {book['due_date'].date()}  ({warn_days})  days\n\n"
-             
-                )
+            # No alerts
+            if overdue_books.empty and due_soon_books.empty:
 
-        # No alerts
-        if overdue_books.empty and due_soon_books.empty:
-            st.success("✅ No overdue books or books due soon!")
+                st.success("✅ No overdue books or books due soon!")
 
-    # -------------------------------
+    # --------------------------------
     # INVENTORY STATISTICS
-    # -------------------------------
-
-    Total, Available, Borrowed = st.columns(3)
-
-    Total.metric("Total Books", len(inventory))
-    Available.metric("Available Books", len(available_books))
-    Borrowed.metric("Borrowed Books", len(borrowed_books))
+    # --------------------------------
 
     st.divider()
 
-    # -------------------------------
-    # AVAILABLE BOOKS
-    # -------------------------------
+    Total, Available, Borrowed = st.columns(3)
 
-    st.subheader("Available Books")
+    Total.metric("Total Books",len(inventory))
 
-    if available_books.empty:
+    Available.metric("Available Books",len(available_books))
 
-        st.info("No available books found.")
+    Borrowed.metric("Borrowed Books",len(borrowed_books))
 
-    else:
+    st.divider()
 
-        for index, book in available_books.iterrows():
+    # --------------------------------
+    # AVAILABLE AND BORROWED BOOKS
+    # --------------------------------
 
-            with st.container(border=True):
+    available_col, borrowed_col = st.columns(2,gap="large")
 
-                col1, col2 = st.columns([1, 4])
+    # Left side
+    with available_col:
+        Available_Books(available_books)
 
-                with col1:
-
-                    url = cover_url(book["cover_i"])
-
-                    if url:
-                        st.image(url, width=150)
-
-                with col2:
-
-                    st.subheader(book["title"])
-
-                    st.write(f"**Author:** {book['author_name']}")
-                    st.write(f"**ISBN:** {book['isbn']}")
-                    st.write(f"**Genre:** {format_genre(book['genre'])}")
-
-                    st.success("Available")
-
+    # Right side
+    with borrowed_col:
+        Borrowed_Books(borrowed_books)
 
 Home()

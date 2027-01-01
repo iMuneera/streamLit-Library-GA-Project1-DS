@@ -9,53 +9,20 @@ from datetime import date
 # ----------------------------------
 BASE_DIR = Path(__file__).resolve().parent.parent
 CSV_PATH = BASE_DIR / "data" / "inventory.csv"
-COLUMNS = [
-    "title",
-    "author_name",
-    "genre",
-    "isbn",
-    "cover_i",
-    "status",
-    "year_published",
-    "Date_borrowed",
-    "language"
-]
-
-
+COLUMNS = ["title","author_name","genre","isbn","cover_i","status","year_published","Date_borrowed","language"]
 
 def load_inventory():
-
+   
     CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     if CSV_PATH.exists():
 
-        inventory = pd.read_csv(
-            CSV_PATH,
-            dtype=str
-        ).fillna("")
+        inventory = pd.read_csv( CSV_PATH,dtype=str).fillna("")
+    else:
+        inventory = pd.DataFrame(columns=COLUMNS)
 
-        # Handle existing CSV files
-        if "year" in inventory.columns:
-            if "year_published" not in inventory.columns:
-                inventory = inventory.rename(
-                    columns={"year": "year_published"}
-                )
-            else:
-                inventory["year_published"] = (
-                    inventory["year_published"].mask(
-                        inventory["year_published"] == "",
-                        inventory["year"]
-                    )
-                )
-                inventory = inventory.drop(columns=["year"])
 
-        for column in COLUMNS:
-            if column not in inventory.columns:
-                inventory[column] = ""
-
-        return inventory[COLUMNS]
-
-    return pd.DataFrame(columns=COLUMNS)
+    return inventory[COLUMNS]
 
 
 
@@ -88,14 +55,14 @@ def add_to_inventory(book):
 
     new_book = {
     "title": book.get("title", ""),
-    "author_name": "".join(book.get("author_name") or []),
-    "genre": "".join(book.get("genre") ),
+    "author_name": (book.get("author_name")),
+    "genre": (book.get("genre")),
     "isbn": isbn,
     "cover_i": book.get("cover_i", ""),
     "status": "Available",
     "year_published": book.get("year_published", ""),
     "Date_borrowed": "",
-    "language": ", ".join((book.get("language") or [])[:1])
+    "language": "".join(book.get("language"))
 }
     print(new_book,'newbook line 100 page inv func ')
     inventory = pd.concat(

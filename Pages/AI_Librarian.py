@@ -1,3 +1,5 @@
+from pyexpat.errors import messages
+
 import streamlit as st
 
 from Functions.Api_calls import (AI_Librarian_API)
@@ -117,22 +119,27 @@ def AI_Librarian():
 
             st.markdown(message["content"])
 
-    # User input
+   # User input
     if prompt := st.chat_input("What would you like to read?"):
 
-        messages.append({
-            "role": "user",
-            "content": prompt
-        })
+    # Save user message
+        messages.append({ "role": "user","content": prompt })
 
         with st.chat_message("user"):
             st.markdown(prompt)
 
-        # AI response
-        response = AI_Librarian_API(prompt)
-        print(response,"page ai line 133")
+    # Get AI response
         with st.chat_message("assistant"):
-            st.markdown(response)
 
+            with st.spinner("Thinking..."):
+                response = AI_Librarian_API(prompt)
+
+            if response:
+                st.markdown(response)
+
+            # Save AI response in session state
+                messages.append({"role": "assistant","content": response })
+            else:
+                st.error("AI Librarian could not generate a response.")
 
 AI_Librarian()

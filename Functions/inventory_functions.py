@@ -49,8 +49,9 @@ def add_to_inventory(book):
     else:
         isbn = str(raw_isbn).strip()
 
-    # Check duplicate ISBN
-    if isbn and isbn in inventory["isbn"].values:
+    # Check duplicate ISBN or title
+    title = str(book.get("title", "")).strip()
+    if (isbn and isbn in inventory["isbn"].values) or ( title and title in inventory["title"].values):
         return False
 
     new_book = {

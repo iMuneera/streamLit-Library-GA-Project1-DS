@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 from pathlib import Path
-from Functions.inventory_functions import (load_inventory,update_book_status)
+from Functions.inventory_functions import (CSV_PATH, load_inventory,update_book_status)
 
 
 def Inventory():
@@ -40,12 +40,15 @@ def Inventory():
             filtered_inventory = inventory[inventory["status"] == status_filter]
 
         # -----------------------------------
-        # Display Inventory
+        # Display Inventory-Interactive Tables: 
         # -----------------------------------
 
-        st.dataframe(filtered_inventory,use_container_width=True,hide_index=True)
-
+        edited_inventory = st.data_editor( filtered_inventory,use_container_width=True,hide_index=True)
+        if st.button("💾 Save Changes"):
+                edited_inventory.to_csv(CSV_PATH, index=False)
+                st.success("Changes saved successfully!")
         st.divider()
+        
         # -----------------------------------
         # Update Book Status
         # -----------------------------------
@@ -117,8 +120,13 @@ def Inventory():
                 # Combine old and new inventory
                 combined = pd.concat([old_data, new_data],ignore_index=True)
 
-                # Remove duplicate rows
-                combined.drop_duplicates(inplace=True)
+                # Remove duplicate rows and print the titles that were removed
+                duplicate_titles = combined.loc[combined.duplicated(subset=["title"], keep="first"), "title"]
+                removed_titles = duplicate_titles.unique().tolist()
+                combined.drop_duplicates(subset=["title"], inplace=True)
+
+                if removed_titles:
+                    st.info("Duplicate titles removed: " + ", ".join(removed_titles))
 
                 # Create data folder if needed
                 CSV_PATH.parent.mkdir(parents=True,exist_ok=True)
